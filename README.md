@@ -239,6 +239,8 @@ O GitHub Actions publica o site a cada push na branch `main`.
    | `PAGES_PROJECT_NAME` | O nome usado no item 4, sem sufixo e sem `.pages.dev` |
    | `VITE_REPO_URL` | Link público do código-fonte (veja [Licença](#licença-e-créditos)) |
    | `VITE_APK_URL` | Opcional. Link https de download do APK (veja a Parte 3) |
+   | `VITE_OWNER_NAME` | Opcional. Nome de quem é responsável pelos dados (veja [Privacidade](#privacidade)) |
+   | `VITE_CONTACT_EMAIL` | Opcional. E-mail para pedidos sobre dados (veja [Privacidade](#privacidade)) |
 
 6. **Publicar**:
 
@@ -268,6 +270,8 @@ O GitHub Actions publica o site a cada push na branch `main`.
    | `VITE_SUPABASE_ANON_KEY` | Chave `anon`/`publishable` do Supabase |
    | `VITE_REPO_URL` | Link público do código-fonte. Pode ficar vazio em uso pessoal. |
    | `VITE_APK_URL` | Link https de download do APK (Parte 3). Vazio esconde o botão. |
+   | `VITE_OWNER_NAME` | Nome de quem é responsável pelos dados. Pode ficar vazio em uso pessoal. |
+   | `VITE_CONTACT_EMAIL` | E-mail para pedidos sobre dados. Vazio esconde a linha de contato. |
    | `WEB_PORT` | Porta em que o site fica disponível. Padrão: `8080`. |
 
 4. Suba o site:
@@ -368,6 +372,8 @@ Sem essas duas variáveis o app abre só no modo convidado, sem login.
 | `VITE_SUPABASE_ANON_KEY` | Os mesmos lugares | Sim, para ter login | Supabase → API Keys (chave `anon`/`publishable`) |
 | `VITE_REPO_URL` | Os mesmos lugares | Se você hospeda para outras pessoas | Link do seu repositório público |
 | `VITE_APK_URL` | Os mesmos lugares | Não | Link https direto do arquivo `.apk` (veja a Parte 3) |
+| `VITE_OWNER_NAME` | Os mesmos lugares | Se você hospeda para outras pessoas | Seu nome ou o da organização responsável pelos dados |
+| `VITE_CONTACT_EMAIL` | Os mesmos lugares | Se você hospeda para outras pessoas | E-mail para pedidos sobre dados pessoais |
 | `PAGES_PROJECT_NAME` | GitHub (Variables) | Só na Cloudflare | Nome do projeto Pages |
 | `CLOUDFLARE_API_TOKEN` | GitHub (Secrets) | Só na Cloudflare | Cloudflare → API Tokens |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub (Secrets) | Só na Cloudflare | Cloudflare → Workers & Pages |
@@ -396,6 +402,8 @@ os treinos. Administradores veem nome e treinos das demais pessoas. Informe isso
 em uma política de privacidade. O app já oferece o que a LGPD pede de mais básico: exportar os
 dados (backup) e excluir a conta com todos os dados.
 
+O texto pronto está na página **Privacidade e seus dados** (`#/privacy`), que descreve só o que o app faz. Preencha `VITE_OWNER_NAME` e `VITE_CONTACT_EMAIL` para identificar o responsável e o contato; revise o texto se você mudar o comportamento do app.
+
 ## Licença e créditos
 
 O RysGym é um projeto derivado do openGym, Copyright (C) 2026 Duarte Santos, licenciado sob a
@@ -405,3 +413,9 @@ de terceiros.
 Quem hospeda o serviço para outras pessoas deve disponibilizar o código-fonte, incluindo as
 modificações, sob a mesma licença. Defina `VITE_REPO_URL` com o link do seu repositório
 público para que ele apareça no app.
+
+O app traz as páginas públicas **Privacidade e seus dados** (`#/privacy`) e **Sobre e licença**
+(`#/about`), com links na página de apresentação, no login e nas Configurações. Para quem hospeda
+para outras pessoas, preencha `VITE_OWNER_NAME` (responsável pelos dados) e `VITE_CONTACT_EMAIL`
+(contato para pedidos sobre dados); vazias, as páginas usam um texto neutro e escondem o e-mail.
+Sem `VITE_REPO_URL`, a página Sobre manda pedir o código-fonte ao responsável.

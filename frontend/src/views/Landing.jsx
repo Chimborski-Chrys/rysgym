@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { REPO, APK } from '../lib/demo.js'
@@ -139,6 +140,8 @@ export default function Landing({ onEnter }) {
       <footer className="ld-wrap ld-foot">
         <span>RysGym · {t('Free software (AGPL-3.0)')}</span>
         {REPO && <a href={REPO} target="_blank" rel="noopener noreferrer">{t('Source code')}</a>}
+        <Link to="/about">{t('About and license')}</Link>
+        <Link to="/privacy">{t('Privacy and your data')}</Link>
       </footer>
     </div>
   )

@@ -28,6 +28,11 @@ import History from './views/History.jsx'
 import Library from './views/Library.jsx'
 import Settings from './views/Settings.jsx'
 import Admin from './views/Admin.jsx'
+import Privacy from './views/Privacy.jsx'
+import About from './views/About.jsx'
+
+// Public pages: open with or without sign-in
+const DOC_PAGES = { '/privacy': Privacy, '/about': About }
 
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
@@ -58,6 +63,8 @@ function Shell() {
   const blocked = useStore(s => s.blocked)
   const [showLogin, setShowLogin] = useState(false)
   const authed = (user || isGuest) && !needsName
+  const DocView = DOC_PAGES[loc.pathname]
+  if (DocView) return <div id="app" className="vfade"><ErrorBoundary><DocView /></ErrorBoundary></div>
   if (!ready && !authed) return (
     <div id="app">
       <div style={{ paddingTop: '42vh', display: 'flex', justifyContent: 'center' }}>

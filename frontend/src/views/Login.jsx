@@ -3,6 +3,7 @@ import { t } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
 import { SUPABASE_ON, signInWithGoogle, sendEmailCode, verifyEmailCode } from '../lib/supabase.js'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import Logo from '../components/Logo.jsx'
 import { Button, TextField } from '../components/ui.jsx'
@@ -20,6 +21,13 @@ const head = <>
   <h1 style={{ fontSize: 38, fontWeight: 800, letterSpacing: '-.03em', margin: '14px 0 4px' }}>Rys<span className="wm-gym">Gym</span></h1>
 </>
 const wrap = { display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '78vh', textAlign: 'center' }
+// Public pages, reachable before signing in
+const legal = (
+  <div className="dim small" style={{ marginTop: 22, display: 'flex', gap: 18, justifyContent: 'center' }}>
+    <Link to="/about">{t('About and license')}</Link>
+    <Link to="/privacy">{t('Privacy and your data')}</Link>
+  </div>
+)
 const errStyle = { color: 'var(--red)', marginTop: 8 }
 
 // First sign-in: profiles start with no name, and the e-mail is never used as one.
@@ -148,6 +156,7 @@ export default function Login({ onBack }) {
       {REPO && <div className="dim small" style={{ marginTop: 22, lineHeight: 1.6 }}>
         <a href={REPO} target="_blank" rel="noopener">{t('Self-host it in a minute →')}</a>
       </div>}
+      {legal}
     </div>
   )
 
@@ -164,7 +173,11 @@ export default function Login({ onBack }) {
         <div style={{ height: 22 }} />
       </>}
       <Button variant="ghost" className="dim" onClick={() => setGuest(true)}>{t('Continue without account')}</Button>
+      {SUPABASE_ON && <div className="dim small" style={{ marginTop: 14, lineHeight: 1.5 }}>
+        {t('By signing in, you agree with how we handle your data.')} <Link to="/privacy">{t('Privacy and your data')}</Link>
+      </div>}
       {SUPABASE_ON && <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>{t('No passwords — we use Google or a code sent to your e-mail.')}<br />{t('Each profile keeps its own plan, workouts & body weight.')}</div>}
+      {legal}
     </div>
   )
 }
