@@ -193,6 +193,11 @@ export default function Settings() {
     <input ref={importRef} type="file" accept=".csv,.xml,text/csv,text/xml" style={{ display: 'none' }}
       onChange={ev => { const f = ev.target.files[0]; if (f) importFromApp(f); ev.target.value = '' }} />
 
+    <Section title={t('About')}>
+      <Row icon="info" iconTint="var(--blue)" title={t('About and license')} accessory="chevron" onClick={() => nav('/about')} />
+      <Row icon="lock" iconTint="var(--acc)" title={t('Privacy and your data')} accessory="chevron" onClick={() => nav('/privacy')} />
+    </Section>
+
     {/* "Add to Home screen" makes no sense inside the native app */}
     {!MOBILE && <Section title={t('Tip')}>
       <Row icon="lightbulb" iconTint="var(--yellow)"

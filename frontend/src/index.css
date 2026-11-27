@@ -982,3 +982,13 @@ h4.sec{
   .ld-grid{grid-template-columns:repeat(4,1fr)}
   .ld-grid.ld-install{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- public reading pages (Privacy, About) ---------- */
+.doc{max-width:68ch;margin:0 auto;padding-bottom:calc(40px + var(--sab));line-height:1.6}
+.doc h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.028em;margin:12px 0 8px}
+.doc h2{font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.015em;margin:28px 0 6px}
+.doc p{margin:8px 0}
+.doc a{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.doc-meta{color:var(--label-2);font-size:14px}
+.doc-list{margin:8px 0;padding-left:22px}
+.doc-list li{margin:6px 0}

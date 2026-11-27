@@ -39,6 +39,8 @@ jobs:
           PAGES_PROJECT_NAME: ${{ vars.PAGES_PROJECT_NAME }}
           VITE_REPO_URL: ${{ vars.VITE_REPO_URL }}
           VITE_APK_URL: ${{ vars.VITE_APK_URL }}
+          VITE_OWNER_NAME: ${{ vars.VITE_OWNER_NAME }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: |

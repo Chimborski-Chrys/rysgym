@@ -32,6 +32,8 @@ services:
         VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:?defina VITE_SUPABASE_ANON_KEY no .env}
         VITE_REPO_URL: ${VITE_REPO_URL:-}
         VITE_APK_URL: ${VITE_APK_URL:-}
+        VITE_OWNER_NAME: ${VITE_OWNER_NAME:-}
+        VITE_CONTACT_EMAIL: ${VITE_CONTACT_EMAIL:-}
     restart: unless-stopped
     depends_on:
       media:

@@ -16,3 +16,9 @@ export const DEMO_SEEDED = 'gym_demo_seeded_v1'
 export const REPO = /^https?:\/\//i.test(import.meta.env.VITE_REPO_URL || '') ? import.meta.env.VITE_REPO_URL : ''
 // Link de download do APK; só https (instalador não pode ir por http). Vazio esconde a opção.
 export const APK = /^https:\/\//i.test(import.meta.env.VITE_APK_URL || '') ? import.meta.env.VITE_APK_URL : ''
+// Quem responde pelos dados desta instalação (página "Privacidade") — texto livre, aparado.
+export const OWNER = (import.meta.env.VITE_OWNER_NAME || '').trim().slice(0, 80)
+// E-mail de contato para pedidos sobre dados; só vira link mailto: se parecer e-mail simples (sem ?&#%,; para não injetar cc/body).
+const CONTACT_RE = /^[^\s@<>"'?&#%,;]+@[^\s@<>"'?&#%,;]+\.[^\s@<>"'?&#%,;]+$/
+const contactRaw = (import.meta.env.VITE_CONTACT_EMAIL || '').trim()
+export const CONTACT = CONTACT_RE.test(contactRaw) ? contactRaw : ''
