@@ -1,5 +1,3 @@
-name: opengym
-
 services:
   # One-time: download the exercise images + GIFs into ./media (skipped if already there).
   # ~140 MB, from github.com/hasaneyldrm/exercises-dataset (CC).
@@ -13,7 +11,9 @@ services:
       - |
         if [ -z "$$(ls -A /out/img 2>/dev/null)" ]; then
           echo "↓ Downloading exercise media (~140 MB, one time)…"
-          git clone --depth 1 https://github.com/hasaneyldrm/exercises-dataset /tmp/ds
+          git init -q /tmp/ds && cd /tmp/ds
+          git fetch -q --depth 1 https://github.com/hasaneyldrm/exercises-dataset 7455efae41b330c265e7cd4b78dfa848e7ce5ebd
+          git checkout -q FETCH_HEAD
           cp /tmp/ds/images/*.jpg /out/img/ && cp /tmp/ds/videos/*.gif /out/gif/
           echo "✓ Exercise media ready ($$(ls /out/img | wc -l) images)."
         else
@@ -21,32 +21,21 @@ services:
         fi
     restart: "no"
 
-  # Passkey auth + per-user data (Node, no framework).
-  # image: prebuilt (docker compose pull). build: from source (docker compose up --build).
-  api:
-    image: ghcr.io/duartesantos8/opengym-api:latest
-    build: ./api
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      - PORT=3000            # internal port (nginx proxies here) — do not change
-      - DATA_DIR=/data
-    volumes:
-      - ./data:/data         # users, passkeys, per-user state, session secret — BACK THIS UP
-
-  # Builds the React frontend (multi-stage) and serves it, proxying /api → api
-  # and the exercise media from the shared volume. Single origin for passkeys.
+  # Builds the React frontend (multi-stage) and serves it with the exercise media
+  # from the shared volume. Data lives in Supabase (no local backend).
   web:
-    image: ghcr.io/duartesantos8/opengym-web:latest
     build:
       context: .
       dockerfile: web/Dockerfile
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?defina VITE_SUPABASE_URL no .env}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:?defina VITE_SUPABASE_ANON_KEY no .env}
+        VITE_REPO_URL: ${VITE_REPO_URL:-}
+        VITE_APK_URL: ${VITE_APK_URL:-}
     restart: unless-stopped
     depends_on:
       media:
         condition: service_completed_successfully
-      api:
-        condition: service_started
     ports:
       - "${WEB_PORT:-8080}:80"
     volumes:

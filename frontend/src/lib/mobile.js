@@ -13,7 +13,7 @@ import { t } from './i18n.js'
 
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
 
-const FILE = 'opengym-state.json'
+const FILE = 'rysgym-state.json'
 
 export async function nativeLoad() {
   try {
@@ -56,6 +56,42 @@ export async function syncReminder(S, interactive = false) {
     if (notifications.length) await LocalNotifications.schedule({ notifications })
     return true
   } catch (e) { return false }
+}
+
+// Rest countdown outside the app: an ongoing notification with a live countdown (Android,
+// native RestTimer plugin) plus a "rest over" alert at the end. Both are handed to the OS
+// up front because the WebView is frozen while another app is in front. Calls are queued so
+// a stop can never overtake the start it follows.
+const REST_DONE_ID = 200
+let restQueue = Promise.resolve()
+const queued = fn => (restQueue = restQueue.then(fn, fn).catch(() => {}))
+// Kept inside an object: a Capacitor plugin proxy must never be the value of a promise
+// (awaiting it would call a native "then" method that doesn't exist).
+let rest = null
+const restPlugin = async () => (rest ||= { plugin: (await import('@capacitor/core')).registerPlugin('RestTimer') })
+
+export function restNotify(endsAt) {
+  if (!MOBILE) return
+  queued(async () => {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    let perm = await LocalNotifications.checkPermissions()
+    if (perm.display.startsWith('prompt')) perm = await LocalNotifications.requestPermissions()
+    if (perm.display !== 'granted') return
+    await LocalNotifications.schedule({ notifications: [{
+      id: REST_DONE_ID, title: t('Rest over — next set!'), body: '',
+      schedule: { at: new Date(endsAt), allowWhileIdle: true },
+    }] })
+    const p = await restPlugin(); await p.plugin.start({ endsAt, title: t('Rest'), channel: t('Rest timer') })
+  })
+}
+
+export function restClear() {
+  if (!MOBILE) return
+  queued(async () => {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    await LocalNotifications.cancel({ notifications: [{ id: REST_DONE_ID }] }).catch(() => {})
+    const p = await restPlugin(); await p.plugin.stop()
+  })
 }
 
 // WKWebView can't do blob-URL downloads, so the backup goes out through the OS share sheet

@@ -12,6 +12,13 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json* ./
 RUN npm ci 2>/dev/null || npm install
 COPY frontend/ ./
+# No Docker a mídia vem do volume local (nginx), não da CDN padrão do código.
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
+ARG VITE_REPO_URL=""
+ARG VITE_APK_URL=""
+ENV VITE_IMG_BASE=/img/ VITE_GIF_BASE=/gif/ VITE_REPO_URL=$VITE_REPO_URL VITE_APK_URL=$VITE_APK_URL \
+    VITE_SUPABASE_URL=$VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 RUN npm run build
 
 FROM nginx:alpine
