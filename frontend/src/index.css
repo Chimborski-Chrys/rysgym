@@ -1,5 +1,5 @@
 /* ============================================================================
-   openGym — design system
+   RysGym — design system
    ----------------------------------------------------------------------------
    Rebuilt around four rules, each aimed at a specific "generated" tell in the
    previous sheet:
@@ -17,39 +17,43 @@
    ========================================================================== */
 
 /* ---------------------------------------------------------------- tokens -- */
+/* Palette: RysGym brand kit (Branding/rysgym-tokens.css), mapped onto the existing token names. */
 :root {
   /* surfaces — dark is the default */
-  --bg:        #000000;
-  --bg-el:     #0e0e10;   /* elevated backdrop (sheets, bars) */
-  --surface:   #1c1c1e;   /* card / grouped-list fill */
-  --surface-2: #2c2c2e;   /* pressed + nested fill */
-  --surface-3: #3a3a3c;   /* controls (segmented track, switch off) */
+  --bg:        #111116;
+  --bg-el:     #16161c;   /* elevated backdrop (sheets, bars) */
+  --surface:   #1c1c24;   /* card / grouped-list fill */
+  --surface-2: #252530;   /* pressed + nested fill */
+  --surface-3: #343440;   /* controls (segmented track, switch off) */
 
   /* text */
-  --label:     #ffffff;
-  --label-2:   rgba(235,235,245,.60);
-  --label-3:   rgba(235,235,245,.32);
-  --label-4:   rgba(235,235,245,.18);
+  --label:     #f4f4f5;
+  --label-2:   #a1a1aa;
+  --label-3:   #71717a;
+  --label-4:   rgba(244,244,245,.18);
 
   /* lines */
-  --sep:       rgba(84,84,88,.60);
-  --sep-op:    rgba(84,84,88,.34);   /* for edges sitting over blur */
+  --sep:       rgba(52,52,64,.85);
+  --sep-op:    rgba(52,52,64,.6);   /* for edges sitting over blur */
   --hair:      .5px;
 
-  /* system palette (iOS dark values) */
-  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
+  /* semantic + legacy palette */
+  --blue:#38bdf8; --green:#22c55e; --red:#ef4444; --orange:#f59e0b;
   --yellow:#ffd60a; --teal:#40c8e0; --indigo:#5e5ce6; --pink:#ff375f;
-  --purple:#bf5af2; --mint:#63e6e2; --brown:#ac8e68; --grey:#8e8e93;
+  --purple:#a78bfa; --mint:#63e6e2; --brown:#ac8e68; --grey:#8e8e93;
 
-  /* accent (per-account, synced) */
-  --acc:  var(--green);
-  --acc-2:#248a3d;
-  --on-acc:#000000;
+  /* accent (per-account, synced). --acc fills; --acc-text is the same hue tuned
+     for text/icons on the page background (AA, 4.5:1). Default: brand purple. */
+  --acc:  #7c3aed;
+  --acc-2:#6d28d9;
+  --acc-text: #a78bfa;   /* 6.9:1 on #111116, 6.2:1 on #1c1c24 */
+  --on-acc:#ffffff;      /* 5.7:1 on #7c3aed */
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
+  --shadow-brand: 0 8px 28px rgb(124 58 237 / 22%);
 
   /* geometry */
-  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px; --r-card:14px;
+  --r-sm:8px; --r:14px; --r-lg:20px; --r-xl:20px; --r-card:14px;
   --pad:16px;
   --icon-stroke:1.7;
 
@@ -62,46 +66,43 @@
 }
 
 :root[data-theme="light"] {
-  --bg:        #f2f2f7;
-  --bg-el:     #f7f7fa;
+  --bg:        #f7f7fa;
+  --bg-el:     #fbfbfd;
   --surface:   #ffffff;
-  --surface-2: #ececef;
-  --surface-3: #e3e3e8;
+  --surface-2: #eeeef3;
+  --surface-3: #dedee7;
 
-  --label:     #000000;
-  --label-2:   rgba(60,60,67,.60);
-  --label-3:   rgba(60,60,67,.30);
-  --label-4:   rgba(60,60,67,.16);
+  --label:     #18181b;
+  --label-2:   #52525b;
+  --label-3:   #71717a;
+  --label-4:   rgba(24,24,27,.16);
 
-  --sep:       rgba(60,60,67,.29);
-  --sep-op:    rgba(60,60,67,.20);
+  --sep:       rgba(24,24,27,.14);
+  --sep-op:    rgba(24,24,27,.10);
 
-  --blue:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
+  /* darker semantic tones: text on #f7f7fa needs 4.5:1 */
+  --blue:#0369a1; --green:#15803d; --red:#dc2626; --orange:#b45309;
   --yellow:#ffcc00; --teal:#30b0c7; --indigo:#5856d6; --pink:#ff2d55;
-  --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
-  --acc-2:#248a3d;
+  --purple:#7c3aed; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
+  --acc-text:#7c3aed;    /* 5.3:1 on #f7f7fa */
   --on-acc:#ffffff;
 }
 
-/* accents — Apple's system colours, so a recolour never looks off-system */
-:root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --on-acc:#000 }
-:root[data-accent="sky"]   { --acc:var(--blue);   --acc-2:#0060df; --on-acc:#fff }
-:root[data-accent="orange"]{ --acc:var(--orange); --acc-2:#c76b00; --on-acc:#000 }
-:root[data-accent="violet"]{ --acc:var(--purple); --acc-2:#8944ab; --on-acc:#fff }
-:root[data-accent="pink"]  { --acc:var(--pink);   --acc-2:#d70036; --on-acc:#fff }
-:root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
-:root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
-:root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000 }
-/* Label colour on a filled accent button is picked per accent by measured contrast,
-   not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). White on
-   the light-theme green is 2.22:1 and on teal 2.57:1 — both fail, and green is the
-   DEFAULT accent, so every primary button in light mode was failing. Black scores
-   9.46 / 8.16 there. Blue, purple, pink and red keep white (3.5–4.1:1), which both
-   passes and matches the platform convention. */
-:root[data-theme="light"][data-accent="lime"],
+/* accents. Non-brand accents reuse the fill as text colour (--acc-text falls back to --acc). */
+:root[data-accent="violet"]{ --acc:#7c3aed; --acc-2:#6d28d9; --acc-text:#a78bfa; --on-acc:#fff }
+:root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --acc-text:var(--green);  --on-acc:#000 }
+:root[data-accent="sky"]   { --acc:#0a84ff;   --acc-2:#0060df; --acc-text:#0a84ff;   --on-acc:#fff }
+:root[data-accent="orange"]{ --acc:var(--orange); --acc-2:#c76b00; --acc-text:var(--orange); --on-acc:#000 }
+:root[data-accent="pink"]  { --acc:var(--pink);   --acc-2:#d70036; --acc-text:var(--pink);   --on-acc:#fff }
+:root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --acc-text:var(--red);    --on-acc:#fff }
+:root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --acc-text:var(--teal);   --on-acc:#000 }
+:root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --acc-text:var(--yellow); --on-acc:#000 }
+:root[data-theme="light"][data-accent="violet"]{ --acc-text:#7c3aed }
+/* Light theme: the darker semantic tones take white labels; teal (light) keeps black (white is 2.57:1). */
 :root[data-theme="light"][data-accent="teal"]  { --on-acc:#000 }
+:root[data-theme="light"][data-accent="lime"],
+:root[data-theme="light"][data-accent="orange"],
 :root[data-theme="light"][data-accent="sky"],
-:root[data-theme="light"][data-accent="violet"],
 :root[data-theme="light"][data-accent="pink"],
 :root[data-theme="light"][data-accent="red"]   { --on-acc:#fff }
 
@@ -113,7 +114,7 @@ html{
 }
 body{
   background:var(--bg);color:var(--label);
-  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Segoe UI',Roboto,system-ui,sans-serif;
+  font-family:"Manrope Variable","Manrope","Inter",system-ui,sans-serif;
   font-size:17px;line-height:1.29;letter-spacing:-.01em;
   min-height:100vh;overscroll-behavior-y:none;overflow-x:clip;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
@@ -123,7 +124,7 @@ body{
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;letter-spacing:inherit}
 input,select,textarea{font:inherit;color:var(--label);letter-spacing:inherit}
 img{max-width:100%}
-a{color:var(--acc);text-decoration:none}
+a{color:var(--acc-text);text-decoration:none}
 :focus{outline:none}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:6px}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
@@ -151,7 +152,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 
 .muted{color:var(--label-2)} .dim{color:var(--label-3)}
 .small{font-size:13px;line-height:1.38}
-.accent{color:var(--acc)}
+.accent{color:var(--acc-text)}
 .capitalize{text-transform:capitalize}
 /* exercise names and body-part/equipment terms arrive lowercase from the dataset,
    so tags and chips capitalise by default. Anything that is a unit or a sentence opts
@@ -183,7 +184,7 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
   transition:background var(--fast),transform var(--fast);
 }
 .iconbtn:active{background:var(--surface-2);transform:scale(.92)}
-.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc)}
+.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc-text)}
 
 h4.sec{
   font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
@@ -200,8 +201,8 @@ h4.sec{
 
 /* ----------------------------------------------------------------- card -- */
 .card{
-  background:var(--surface);border-radius:var(--r-card);
-  padding:16px;margin-bottom:12px;
+  background:var(--surface);border-radius:var(--r-card);border:1px solid var(--surface-3);
+  padding:15px;margin-bottom:12px;
 }
 .card .big{font-size:30px;font-weight:600;letter-spacing:-.026em;line-height:1.1}
 
@@ -211,7 +212,7 @@ h4.sec{
   font-size:13px;font-weight:400;color:var(--label-2);
   letter-spacing:-.004em;padding:0 4px 7px;display:block;
 }
-.sect-b{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
+.sect-b{background:var(--surface);border-radius:var(--r-card);border:1px solid var(--surface-3);overflow:hidden}
 .sect-f{font-size:13px;color:var(--label-2);padding:7px 4px 0;line-height:1.38}
 
 .lrow{
@@ -239,7 +240,7 @@ h4.sec{
 .lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:0 1 auto;min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .lrow-c{color:var(--label);font-size:15px;flex:none;--icon-stroke:2.4}
-.lrow-k{color:var(--acc);font-size:17px;flex:none;--icon-stroke:2.4}
+.lrow-k{color:var(--acc-text);font-size:17px;flex:none;--icon-stroke:2.4}
 .lrow.danger,.lrow.danger .lrow-t{color:var(--red)}
 /* an (i) before a row's control: painted small and dim so the control stays the loud thing,
    but with a finger-sized target like everything else — the padding is the hit area and the
@@ -260,11 +261,11 @@ h4.sec{
 }
 .btn .icn{font-size:19px}
 .btn:active{transform:scale(.975)}
-.btn.primary{background:var(--acc);color:var(--on-acc)}
-.btn.primary:active{background:var(--acc-2)}
-.btn.tinted{background:var(--acc-soft);color:var(--acc)}
+.btn.primary{background:var(--acc);color:var(--on-acc);box-shadow:var(--shadow-brand)}
+.btn.primary:active{background:var(--acc-2);box-shadow:none}
+.btn.tinted{background:var(--acc-soft);color:var(--acc-text)}
 .btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
+.btn.ghost,.btn.plain{background:none;color:var(--acc-text);font-weight:400}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
@@ -280,7 +281,7 @@ h4.sec{
   backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
   border-top:var(--hair) solid var(--sep-op);
 }
-:root[data-theme="light"] #tabbar{background:rgba(249,249,251,.78)}
+:root[data-theme="light"] #tabbar{background:color-mix(in srgb,var(--surface) 82%,transparent)}
 #tabbar button{
   flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
   color:var(--label-3);font-size:10px;font-weight:500;letter-spacing:.005em;padding-top:3px;
@@ -292,7 +293,7 @@ h4.sec{
    fade on the <svg> instead of in the stroke colour flattens the icon first and
    fades it as one shape — and it does that for every icon, not just this one. */
 #tabbar button .icn{font-size:25px;--icon-stroke:1.65;color:var(--label)}
-#tabbar button.on{color:var(--acc)}
+#tabbar button.on{color:var(--acc-text)}
 #tabbar button.on .icn{--icon-stroke:2;color:inherit;opacity:1}
 #tabbar button.start{margin-top:-24px}
 #tabbar button.start .cir{
@@ -303,7 +304,7 @@ h4.sec{
 }
 #tabbar button.start:active .cir{transform:scale(.93)}
 #tabbar button.start .cir .icn{font-size:26px;--icon-stroke:2;color:inherit;opacity:1}
-#tabbar button.start span{color:var(--acc);font-weight:600}
+#tabbar button.start span{color:var(--acc-text);font-weight:600}
 /* `.cir` is itself a <span>, so the label rules above and below reach it too and
    outrank the `.cir` block — which is how the running state ended up painting an
    orange play glyph onto an orange disc. Both states restate their own colour.
@@ -340,7 +341,7 @@ h4.sec{
 .list{display:flex;flex-direction:column;gap:8px}
 .item{
   display:flex;align-items:center;gap:12px;background:var(--surface);
-  border-radius:var(--r-card);padding:10px 12px;min-height:60px;
+  border-radius:var(--r-card);border:1px solid var(--surface-3);padding:9px 11px;min-height:60px;
   transition:background var(--fast);text-align:left;width:100%;
 }
 .item:active{background:var(--surface-2)}
@@ -358,7 +359,7 @@ h4.sec{
   color:var(--label-2);border-radius:6px;padding:3px 7px;font-size:12px;
   font-weight:500;text-transform:capitalize;
 }
-.tag.acc{background:var(--acc-soft);color:var(--acc)}
+.tag.acc{background:var(--acc-soft);color:var(--acc-text)}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
@@ -397,7 +398,7 @@ h4.sec{
   pointer-events:none;--icon-stroke:2.1;z-index:1;
 }
 .searchf .field{padding-left:35px;padding-right:36px;background:var(--surface-2);border-radius:10px}
-:root[data-theme="light"] .searchf .field{background:rgba(118,118,128,.12)}
+:root[data-theme="light"] .searchf .field{background:var(--surface-2)}
 .searchf .clear{
   position:absolute;right:8px;width:22px;height:22px;border-radius:50%;
   background:var(--label-3);color:var(--bg);display:flex;align-items:center;
@@ -406,7 +407,7 @@ h4.sec{
 /* legacy .search wrapper */
 .search{position:relative}
 .search .input{padding-left:35px;background:var(--surface-2);border-radius:10px}
-:root[data-theme="light"] .search .input{background:rgba(118,118,128,.12)}
+:root[data-theme="light"] .search .input{background:var(--surface-2)}
 .search>svg{
   position:absolute;left:11px;top:50%;transform:translateY(-50%);z-index:1;
   width:16px;height:16px;stroke:var(--label-3);fill:none;stroke-width:2.1;stroke-linecap:round;
@@ -439,7 +440,7 @@ h4.sec{
   background:var(--surface-3);border-radius:9px;padding:2px;isolation:isolate;
 }
 .seg>button{flex:1 1 0;min-width:0}
-:root[data-theme="light"] .seg{background:rgba(118,118,128,.12)}
+:root[data-theme="light"] .seg{background:var(--surface-2)}
 .seg-sel{
   position:absolute;z-index:0;top:2px;bottom:2px;left:2px;
   width:calc((100% - 4px)/var(--n));
@@ -585,7 +586,7 @@ h4.sec{
 /* why the next target is what it is (issue #17) */
 .progline{
   display:flex;align-items:flex-start;gap:7px;margin:6px 0 2px;
-  font-size:13px;line-height:1.38;color:var(--acc);
+  font-size:13px;line-height:1.38;color:var(--acc-text);
 }
 .progline.warn{color:var(--yellow)}
 .progline svg{flex:none;margin-top:2px}
@@ -594,7 +595,7 @@ h4.sec{
 .setrow .setgo{
   width:30px;height:30px;border-radius:50%;flex:none;
   display:flex;align-items:center;justify-content:center;
-  background:var(--surface-2);color:var(--acc);font-size:14px;
+  background:var(--surface-2);color:var(--acc-text);font-size:14px;
   transition:background var(--fast),opacity var(--fast);
 }
 .setrow .setgo:disabled{opacity:.3;cursor:default}
@@ -632,7 +633,7 @@ h4.sec{
 /* work timer (issue #16): the same bar doing the opposite job — outlined and tinted so a
    glance tells "you are holding this" apart from "you are recovering". */
 #timer.working{border:var(--hair) solid var(--acc)}
-#timer.working .t{color:var(--acc)}
+#timer.working .t{color:var(--acc-text)}
 #timer.working .grow{flex:1;min-width:0}
 #timer.working .lbl{
   font-size:12px;color:var(--label-2);margin-bottom:5px;text-transform:capitalize;
@@ -665,7 +666,7 @@ h4.sec{
   box-shadow:0 20px 60px -12px rgba(0,0,0,.5);
   animation:pop .28s var(--ease);
 }
-:root[data-theme="light"] .center{background:#fff}
+:root[data-theme="light"] .center{background:var(--surface)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.94);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 
 /* --- RIR/RPE conversion table (effort help sheet) ---
@@ -691,7 +692,7 @@ h4.sec{
 }
 /* the row a working set usually lands on — the anchor the others are read against */
 .efftbl .r.on{background:var(--acc-soft)}
-.efftbl .r.on .n{color:var(--acc)}
+.efftbl .r.on .n{color:var(--acc-text)}
 .efftbl .r.on .f{color:var(--label)}
 
 /* --- glyph picker (replaces the emoji grid) --- */
@@ -845,7 +846,7 @@ h4.sec{
   font-weight:400;font-size:15px;color:var(--label);transition:background var(--fast);
 }
 .cal-d:active{background:var(--surface-2)}
-.cal-d.has{background:var(--acc-soft);color:var(--acc)}
+.cal-d.has{background:var(--acc-soft);color:var(--acc-text)}
 .cal-d.today{box-shadow:inset 0 0 0 1.8px var(--acc)}
 .cal-d i{width:5px;height:5px;border-radius:50%;background:transparent}
 .cal-d i.done{background:var(--acc)}
@@ -863,7 +864,7 @@ h4.sec{
 /* --- supersets --- */
 .ss-label{
   font-size:12px;font-weight:600;letter-spacing:-.004em;text-transform:none;
-  color:var(--acc);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
+  color:var(--acc-text);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
 }
 .ss-label .icn{font-size:13px}
 .item.in-ss{box-shadow:inset 3px 0 0 var(--acc)}
@@ -872,11 +873,11 @@ h4.sec{
   background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--acc-line);
 }
 .ss-hd{
-  font-size:12px;font-weight:600;color:var(--acc);margin-bottom:12px;
+  font-size:12px;font-weight:600;color:var(--acc-text);margin-bottom:12px;
   text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;
 }
 .ss-ex{position:relative}
-.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc);margin:14px 0 8px}
+.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc-text);margin:14px 0 8px}
 
 /* --- home: today's session row --- */
 .today-row{
@@ -916,4 +917,68 @@ h4.sec{
   #timer.rest .head{flex:1;min-width:0}
   .exmedia img{height:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
+}
+
+/* wordmark: "Gym" is brand purple regardless of the chosen accent */
+.wm-gym{color:#a78bfa}
+:root[data-theme="light"] .wm-gym{color:#7c3aed}
+
+/* ---------------------------------------------------------- landing (.ld-) -- */
+.ld{min-height:100vh;overflow-x:clip;
+  background:radial-gradient(70% 40% at 80% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),var(--bg)}
+.ld-wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.ld a:not(.btn){color:var(--acc-text);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.ld-hero{display:flex;flex-direction:column;align-items:center;gap:36px;text-align:center;
+  padding-top:calc(var(--sat) + 44px);padding-bottom:56px}
+.ld-hero-copy{display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px}
+.ld-wm{font-size:clamp(44px,13vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:14px 0 6px}
+.ld-sign{font-size:18px;font-style:italic;font-weight:600;color:var(--label-2)}
+.ld-lead{font-size:17px;line-height:1.5;color:var(--label-2);margin:14px 0 28px;max-width:34ch}
+.ld-cta{display:flex;flex-direction:column;gap:12px;width:100%}
+.ld-cta .btn{min-height:48px}
+.ld-cta .ld-ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--acc-line);color:var(--label)}
+.ld-phone{flex:none;width:min(260px,72vw);aspect-ratio:390/844;border-radius:38px;padding:8px;
+  background:var(--surface-3);box-shadow:0 0 0 1.5px var(--label-4),0 30px 60px -24px color-mix(in srgb,var(--acc) 55%,#000)}
+.ld-phone img{display:block;width:100%;height:100%;border-radius:30px;object-fit:cover;background:var(--surface)}
+.ld-h2{font-size:clamp(24px,6vw,32px);font-weight:800;letter-spacing:-.03em;text-align:center;margin:24px 0 40px}
+.ld-feat{display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;margin-bottom:64px}
+.ld-feat h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.ld-feat p,.ld-card p{color:var(--label-2);line-height:1.5;font-size:16px}
+.ld-feat-copy{max-width:420px}
+.ld-grid{list-style:none;display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:56px}
+.ld-card{background:var(--surface);border-radius:var(--r-lg);padding:22px;box-shadow:inset 0 0 0 1px var(--label-4)}
+.ld-card h3{font-size:18px;font-weight:700;margin:12px 0 6px}
+.ld-install{max-width:860px;margin-inline:auto;margin-bottom:56px}
+.ld-install .ld-card:only-child{grid-column:1/-1}
+.ld-install .ld-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.ld-install .ld-card h3{margin:0}
+.ld-install .btn{width:auto;min-height:48px}
+.ld-hint{font-size:14px!important;color:var(--label-3)!important}
+.ld-steps{margin:0;padding-left:20px;color:var(--label-2);font-size:15px;line-height:1.5}
+.ld-ico{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:var(--r);
+  background:var(--acc-soft);color:var(--acc-text);flex:none}
+.ld-privacy{display:flex;align-items:center;gap:16px;padding:22px;border-radius:var(--r-lg);
+  background:linear-gradient(110deg,var(--acc-soft),var(--surface) 70%);box-shadow:inset 0 0 0 1px var(--acc-line)}
+.ld-privacy strong{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.ld-privacy span:not(.ld-ico){color:var(--label-2);font-size:15px}
+.ld-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 20px;
+  padding-top:48px;padding-bottom:calc(36px + var(--sab));color:var(--label-3);font-size:14px}
+
+@media (prefers-reduced-motion:no-preference){
+  .ld-hero-copy,.ld-hero .ld-phone{animation:viewfade .6s var(--ease) both}
+  .ld-hero .ld-phone{animation-delay:.1s}
+}
+@media (min-width:760px){
+  .ld-cta{flex-direction:row}
+  .ld-grid{grid-template-columns:1fr 1fr}
+  .ld-feat{flex-direction:row;justify-content:center;gap:72px;text-align:left}
+  .ld-feat:nth-of-type(even){flex-direction:row-reverse}
+  .ld-phone{width:280px}
+}
+@media (min-width:980px){
+  .ld-hero{flex-direction:row;justify-content:space-between;text-align:left;padding-top:88px;padding-bottom:96px}
+  .ld-hero-copy{align-items:flex-start;max-width:480px}
+  .ld-hero .ld-phone{width:300px}
+  .ld-grid{grid-template-columns:repeat(4,1fr)}
+  .ld-grid.ld-install{grid-template-columns:1fr 1fr}
 }

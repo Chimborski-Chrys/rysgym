@@ -9,6 +9,7 @@ yarn-error.log*
 .dev.vars
 .env
 .env.*
+!.env.example
 
 # Build & Dist
 dist/
@@ -21,8 +22,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local data & secrets
-/data/secret
-/data/db.json
-/data/vapid.json
 *.tmp
+
+# Material de marca: fica só na máquina local
+Branding/

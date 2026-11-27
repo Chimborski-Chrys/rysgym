@@ -1,214 +1,407 @@
-<div align="center">
+# RysGym
 
-<img src="assets/banner.png" alt="openGym" width="720">
+App de treino para academia: plano semanal, treino guiado com cronômetro de descanso, registro
+de carga e repetições por exercício, evolução e histórico. Funciona no celular como aplicativo
+instalável (PWA) e também como APK Android.
 
-<br>
+Este guia mostra as funcionalidades e, passo a passo, como colocar o app no ar e preencher
+cada variável.
 
-**A self-hosted gym & body-weight tracker you actually own.**
+## Funcionalidades
 
-Plan your week, run guided workouts, track every set and your body weight over time —
-on your phone, synced across devices, behind your own passkey login.
-No account on someone else's server, no subscription, no ads. Just `docker compose up`.
+**Planejar**
+- Plano semanal com uma rotina por dia, e troca ou folga pontual em um dia específico.
+- Biblioteca de exercícios pesquisável, com imagens, demonstrações animadas e instruções.
+- Exercícios personalizados, além dos da biblioteca.
+- Plano inicial pronto para quem está começando.
+- Compartilhar o plano em arquivo para outra pessoa importar, ou imprimir/salvar em PDF.
 
-<br>
+**Treinar**
+- Treino guiado, série por série, com cargas pré-preenchidas a partir da última sessão.
+- Cronômetro de descanso com alerta sonoro.
+- Exercícios por repetições, por tempo, cardio (tempo e velocidade), peso corporal e por lado.
+- Superséries.
+- Progressão de carga por regra: linear, Greyskull LP e dupla progressão.
+- Detecção de recordes e 1RM estimado por exercício.
 
-[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-a3e635?style=flat-square)](LICENSE)
-![Self-hosted](https://img.shields.io/badge/self--hosted-%F0%9F%8F%A0-60a5fa?style=flat-square)
-![PWA](https://img.shields.io/badge/PWA-installable-a78bfa?style=flat-square)
-![React](https://img.shields.io/badge/React-19-38bdf8?style=flat-square&logo=react&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-compose-2496ED?style=flat-square&logo=docker&logoColor=white)
-![No tracking](https://img.shields.io/badge/telemetry-none-f472b6?style=flat-square)
-<br>
-![GitHub last commit](https://img.shields.io/github/last-commit/DuarteSantos8/openGym?style=flat-square)
-[![GitHub stars](https://img.shields.io/github/stars/DuarteSantos8/openGym?style=flat-square)](https://github.com/DuarteSantos8/openGym/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/DuarteSantos8/openGym?style=flat-square)](https://github.com/DuarteSantos8/openGym/issues)
+**Acompanhar**
+- Histórico completo dos treinos.
+- Evolução de carga e estatísticas por exercício.
+- Mapa muscular mostrando o que foi treinado e mapa de atividade (dias treinados).
+- Gráfico opcional de peso corporal com meta.
 
-</div>
+**Conta e dados**
+- Login com Google ou com código enviado por e-mail. Não existe senha.
+- Modo convidado: usa o app sem conta, com os dados só no aparelho.
+- Sincronização entre aparelhos para quem tem conta. O app grava primeiro no aparelho e
+  sincroniza quando há internet, então dá para treinar sem sinal.
+- "Sair de todos os dispositivos".
+- Excluir a conta e todos os dados pelo próprio app.
+- Exportação e restauração de backup completo em JSON.
+- Importação de histórico do FitNotes, Strong, Hevy e Apple Health.
+- Página de apresentação com a seção "Instale no seu celular": botão de instalar o PWA e, se `VITE_APK_URL` estiver definido, o download do APK.
 
-<br>
+**Administração (só na web)**
+- Lista de pessoas cadastradas com nome, data de cadastro, total de treinos e último treino.
+- Rotinas e histórico de treinos de cada pessoa.
+- Bloquear e desbloquear contas.
+- O painel não mostra e-mail nem peso corporal.
 
-<div align="center">
-<table>
-<tr>
-<td align="center"><img src="assets/screenshots/home.png" alt="Home" width="230"><br><sub><b>Home</b> — today's workout & weight</sub></td>
-<td align="center"><img src="assets/screenshots/workout.png" alt="Workout" width="230"><br><sub><b>Guided workout</b> — animated demos & sets</sub></td>
-<td align="center"><img src="assets/screenshots/stats.png" alt="Stats" width="230"><br><sub><b>Stats</b> — heatmap, charts & PRs</sub></td>
-</tr>
-</table>
-</div>
+**App**
+- Página de apresentação com capturas reais do app para quem ainda não entrou (só na web).
+- Quem já entrou continua logado: o app abre direto nos treinos, sem pedir login de novo.
+- Instalável pelo navegador (PWA) no Android e no iPhone.
+- APK Android que funciona sem conta e sem internet, com lembrete do dia de treino.
+- No APK Android, o cronômetro de descanso continua visível como notificação com contagem regressiva quando você abre outro app, e avisa quando o descanso termina.
+- Temas claro e escuro.
+- Interface em 12 idiomas, com português do Brasil como padrão.
 
-<div align="center">
+## Como o projeto é montado
 
-### [🌐 opengym.duarte-santos.ch](https://opengym.duarte-santos.ch) · [▶ Try the live demo](https://duartesantos8.github.io/openGym/)
+| Parte | Onde fica | Para que serve |
+|---|---|---|
+| Site (PWA) | Cloudflare Pages **ou** Docker | As telas do app. É um site estático. |
+| Login e banco | [Supabase](https://supabase.com) | Login com Google e por e-mail, e banco Postgres com os treinos. |
+| Envio de e-mail | Serviço de e-mail (ex.: Resend) | Entrega o código de acesso por e-mail. |
 
-No signup, nothing to install — it runs entirely in your browser on example data.<br>
-<sub>There's no server behind the demo, so passkey sign-in, sync across devices and the
-admin dashboard only exist in a self-hosted instance.</sub>
+O app não tem servidor próprio: o site fala direto com o Supabase. A proteção dos dados está
+nas regras do banco (arquivo `supabase/schema.sql`), que você ativa no passo 2.
 
-</div>
+Siga na ordem: **Parte 1** (Supabase e Google), depois **Parte 2** (publicar o site, por
+Cloudflare ou Docker). A **Parte 3** (APK) é opcional.
 
-## Why
+---
 
-Most workout apps lock your data behind a login on their servers, nag you to upgrade, or
-disappear when the startup does. openGym is the opposite: **it runs on your box, your data
-stays in a folder you control, and it's yours to fork.** It still feels modern — installable
-as a home-screen app, passkey sign-in, offline support, sync across your phone and laptop.
+## Parte 1: Supabase, Google e e-mail
 
-## Features
+Os nomes dos menus desses painéis mudam com frequência. Se algum não estiver exatamente como
+descrito, procure pelo nome da seção.
 
-- ⚖️ **Body-weight tracking** — interactive chart with a goal line you set, gains/losses colored by whether they move toward it
-- 🏋️ **Weekly plan** — a routine per weekday, over a library of **1,324 exercises** (searchable, with animated demos)
-- 🗓️ **Reschedule any day** — sick, missed a session, or fewer gym days this week? Move a workout to another day without touching your weekly plan
-- ▶️ **Guided workouts** — it knows what day it is and starts today's session; asks your body weight first, pre-fills your weights from last time, rest timer, PR detection, per-exercise weight tracking
-- ☀️ **The screen stays awake while you train** — no unlocking the phone and finding your place again between every set. On for as long as a workout is running, released the moment you finish it, and switchable off in Settings
-- 🔗 **Supersets** — build them, and log them back-to-back with a rest only after the pair
-- ⏱️ **Timed exercises** — planks, hangs, wall sits and loaded carries are logged by time, not reps, with a work timer that counts the set itself (separate from the rest timer) and logs the time you actually held. They can carry weight too
-- 📈 **Progression that follows a rule** — pick one per routine, override it per exercise: linear, **Greyskull LP** (AMRAP top set, double jumps, 10 % resets), double progression through a rep range, or adding time. Your weights are already right when the session opens, and every target says *why* it's that number. Missed reps never advance the load, stalls trigger a deload, and bodyweight exercises progress in reps instead
-- 💪 **Estimated 1RM** — per exercise, from your best eligible set (it names which one), with its own progress curve and a calculator for sets you haven't done. Won't guess above 12 reps
-- 🎯 **Effort per set, in your scale** — an optional third column rating how hard a set was, as **RIR** (reps left in the tank) or **RPE** (the same judgement on a 10-point scale). Off by default; each set keeps the scale it was logged with, and nothing else reads the value — your progression and 1RM are unaffected
-- 💪 **Bodyweight exercises, logged as bodyweight** — push-ups, pull-ups, dips and 300-odd others arrive knowing they carry no load, so there's no weight column and no working-weight prompt: one stepper, log the reps. Add a dip belt and it reads as an addition, and progression goes back to following the weight. Without one, reps climb — and past a ceiling you set, a set is added instead of a rep, up to the point where the honest advice is load or a harder variation
-- ↔️ **Reps per side** — for lunges, single-arm rows and the rest. You log the total, the app shows the split ("8 per side"), and the target steps in twos so it never lands on a number one side can't have
-- 🏃 **Cardio** — log time + speed, not just weight × reps
-- 📤 **Share a plan** — send someone your routines and week schedule as a small file (no workouts, no weigh-ins), or print it as a clean PDF. Importing merges, so their plan is never overwritten
-- 🔧 **Filter by equipment** — narrow the library to what you actually own; the options adapt to what you've picked, so every combination on screen has results behind it
-- ✨ **Your own exercises** — a name and a body part is enough; they behave like built-in ones everywhere, with an optional description instead of an animation
-- 🟩 **Activity heatmap** — a GitHub-style year view, shaded by time spent training
-- 💪 **Muscle map** — a front-and-back body diagram shaded by how much work each muscle got, over a week, a month or all time. It names the muscles you *haven't* trained in that period, previews what a routine hits while you build it, and shows what you just trained when you finish. Male or female figure, your pick
-- 🔔 **Push notifications** — rest-timer alerts even with the app closed, plus an optional reminder on days you have a workout planned but haven't logged one. Opt in per profile; keys are generated on first run, nothing to configure
-- 🔑 **Passkeys, not passwords** — Face ID / Touch ID / fingerprint login; each profile keeps its own data, synced across devices
-- 🛠️ **Admin dashboard** (optional) — for whoever runs the instance: who's training right now, per-user history, disable accounts, and invite-only signup. Off by default, so a fresh instance stays open with no admin
-- 🎨 **Designed, not assembled** — light/dark themes and 8 accent colors saved to your profile, over a hand-drawn icon set instead of emoji, so it looks the same on every phone
-- 🌍 **12 languages** — full UI translation (EN, DE, ES, FR, IT, PT, PL, TR, RU, ZH, KO, HI); exercise instructions localized in 10 of them, loaded on demand so the app stays fast
-- 📥 **Bring your history with you** — import from **FitNotes** (Android and iOS), **Strong** and **Hevy**, or body weight straight out of an **Apple Health** export. Exercise names are matched against the library and anything unrecognised becomes one of your own exercises, so nothing in the file is dropped
-- 📦 **Yours to keep** — one-tap JSON export/import, guest mode, **no telemetry**
-- 📱 **Standalone Android app** — the whole tracker as a sideloadable APK: no account, no server, data on the phone, native workout reminders ([download](https://opengym.duarte-santos.ch))
+### Passo 1: criar o projeto no Supabase
 
-## Quick start (self-host)
+1. Cadastre-se em <https://supabase.com> e clique em **New project**.
+2. Escolha um nome, a região mais próxima dos seus usuários (para o Brasil, São Paulo) e uma
+   senha para o banco. Guarde essa senha em um gerenciador de senhas; o app não a usa.
+3. Na sua conta do Supabase, ative a verificação em duas etapas (**Account → Security**). Quem
+   entra na sua conta tem acesso a todos os dados.
 
-You need [Docker](https://docs.docker.com/get-docker/) with Compose.
+### Passo 2: criar as tabelas e ativar as regras de segurança
+
+1. No painel do projeto, abra **SQL Editor → New query**.
+2. Copie todo o conteúdo do arquivo [`supabase/schema.sql`](supabase/schema.sql), cole e clique
+   em **Run**.
+3. Abra **Table Editor** e confira que as tabelas `profiles` e `user_state` existem e aparecem
+   com o RLS ativado (*RLS enabled*).
+4. Abra **Advisors → Security Advisor** e confira que não há alerta sobre essas tabelas.
+
+O que as regras garantem:
+
+- Cada pessoa lê e grava apenas os próprios treinos.
+- Nenhuma tabela do app guarda e-mail. O e-mail fica só na área de autenticação do Supabase.
+- Ninguém consegue se tornar administrador nem se desbloquear pelo app.
+- Conta bloqueada só consegue apagar os próprios treinos. O login bloqueado continua existindo, então não dá para se cadastrar de novo com o mesmo e-mail.
+- Administradores veem nome, rotinas e treinos dos demais, sem e-mail e sem peso corporal.
+- Quem não está logado não acessa nada.
+
+O arquivo pode ser executado de novo quando for atualizado; ele não apaga dados.
+
+### Passo 3: copiar a URL e a chave pública
+
+Em **Project Settings → API** (ou **API Keys**), copie:
+
+| Valor no painel | Vira a variável | Observação |
+|---|---|---|
+| Project URL | `VITE_SUPABASE_URL` | Algo como `https://abcdefgh.supabase.co` |
+| Chave `anon` ou `publishable` | `VITE_SUPABASE_ANON_KEY` | É pública; pode ir no site. |
+
+Nunca use a chave `service_role` (ou `secret`) no app, em variável do site ou no GitHub. Ela
+ignora todas as regras de segurança.
+
+### Passo 4: ativar o login com Google
+
+1. Acesse <https://console.cloud.google.com> com uma conta Google e crie um projeto.
+2. Abra **APIs e serviços → Tela de permissão OAuth**. Escolha o tipo **Externo**, informe o
+   nome do app e um e-mail de suporte. Depois publique o app (**Publicar aplicativo**); enquanto
+   estiver em modo de teste, só os e-mails que você cadastrar conseguem entrar.
+3. Abra **APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth**, tipo
+   **Aplicativo da Web**.
+4. No Supabase, abra **Authentication → Sign In / Providers → Google**. Copie a **Callback URL**
+   mostrada ali (termina em `/auth/v1/callback`).
+5. De volta ao Google, cole essa URL em **URIs de redirecionamento autorizados** e crie a
+   credencial.
+6. Copie o **ID do cliente** e a **Chave secreta do cliente** e cole nos campos do provedor
+   Google no Supabase. Ative o provedor e salve.
+
+### Passo 5: ativar o código por e-mail
+
+1. No Supabase, em **Authentication → Sign In / Providers → Email**, deixe o provedor ativado.
+2. Em **Authentication → Emails** (modelos), edite o modelo **Magic Link** para mostrar o
+   código. O modelo precisa conter `{{ .Token }}`. Exemplo:
+
+   ```html
+   <h2>Seu código de acesso</h2>
+   <p>Digite este código no RysGym:</p>
+   <p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+   <p>Se você não pediu este código, ignore este e-mail.</p>
+   ```
+
+3. Configure um serviço de envio. O envio embutido do Supabase é limitado a poucos e-mails por
+   hora e serve só para teste. Uma opção com plano gratuito é o [Resend](https://resend.com):
+   - Crie a conta, adicione e verifique o seu domínio (o Resend mostra os registros DNS a criar).
+   - Crie uma chave de API.
+   - No Supabase, abra **Authentication → SMTP Settings**, ative **Custom SMTP** e preencha
+     com os dados que o Resend informa (servidor `smtp.resend.com`, usuário `resend`, e a chave
+     de API como senha), além do remetente, por exemplo `acesso@seudominio.com.br`.
+
+Se você não tiver domínio próprio para enviar e-mail, pode começar só com o login do Google e
+ativar o código por e-mail depois. Nesse caso, desative o provedor Email no item 1.
+
+### Passo 6: informar os endereços do site
+
+Em **Authentication → URL Configuration**:
+
+- **Site URL**: o endereço principal do app, por exemplo `https://rysgym.pages.dev`.
+- **Redirect URLs**: adicione cada endereço em que o app será aberto, por exemplo
+  `https://rysgym.pages.dev`, `http://localhost:8080` (Docker local) e `http://localhost:5173`
+  (desenvolvimento).
+
+Se o endereço não estiver nessa lista, o login com Google volta para o endereço errado ou
+falha. Você pode voltar aqui depois de publicar o site, quando souber o endereço definitivo.
+
+### Passo 7: conferir as opções de segurança
+
+Em **Authentication**, confira:
+
+| Opção | Como deixar | Motivo |
+|---|---|---|
+| Anonymous sign-ins | Desativado | Impede a criação de contas sem identificação. |
+| Confirmação e validade do código (Email OTP) | Validade curta, de até 1 hora | Código antigo não deve funcionar. |
+| Rate limits | Padrão ou mais restrito | Limita abuso no envio de códigos. |
+| Proteção contra bots (CAPTCHA) | Opcional | Vale ativar se houver abuso no envio de e-mails. |
+
+### Passo 8: tornar-se administrador
+
+Faça isto depois de publicar o site (Parte 2):
+
+1. Entre no app com a sua conta.
+2. No Supabase, abra **Authentication → Users** e copie o **UID** da sua conta.
+3. Em **SQL Editor**, rode, trocando o valor:
+
+   ```sql
+   update public.profiles set is_admin = true where id = 'COLE-SEU-UID-AQUI';
+   ```
+
+4. Saia do app e entre de novo. O painel administrativo aparece em Configurações.
+
+Só é possível criar administradores por aqui, de propósito: o app não tem essa função.
+
+---
+
+## Parte 2: publicar o site
+
+Escolha uma das duas opções.
+
+### Opção A: Cloudflare Pages (gratuito, sem servidor)
+
+O GitHub Actions publica o site a cada push na branch `main`.
+
+1. **Contas**: cadastre-se em <https://dash.cloudflare.com/sign-up> e em
+   <https://github.com/signup>. Crie um repositório seu para este código, mas só envie o código
+   no item 6.
+2. **Account ID**: no painel da Cloudflare, abra **Workers & Pages** e copie o **Account ID**
+   mostrado na lateral.
+3. **Token**: em **My Profile → API Tokens → Create Token**, use o modelo **Edit Cloudflare
+   Workers**, selecione a sua conta e copie o token (ele aparece uma única vez).
+4. **Projeto Pages**: no terminal, com [Node.js](https://nodejs.org/) instalado:
+
+   ```bash
+   npx wrangler login
+   npx wrangler pages project create NOME_DO_PROJETO --production-branch main
+   ```
+
+   Anote o domínio exibido, como `https://NOME_DO_PROJETO.pages.dev`. Se o nome já estiver em
+   uso, a Cloudflare acrescenta um sufixo. Coloque esse endereço no passo 6 da Parte 1.
+5. **Variáveis no GitHub**: no repositório, abra **Settings → Secrets and variables → Actions**.
+
+   Aba **Secrets**:
+
+   | Nome | Valor |
+   |---|---|
+   | `CLOUDFLARE_API_TOKEN` | O token do item 3 |
+   | `CLOUDFLARE_ACCOUNT_ID` | O Account ID do item 2 |
+
+   Aba **Variables**:
+
+   | Nome | Valor |
+   |---|---|
+   | `VITE_SUPABASE_URL` | Project URL do Supabase (Parte 1, passo 3) |
+   | `VITE_SUPABASE_ANON_KEY` | Chave `anon`/`publishable` do Supabase |
+   | `PAGES_PROJECT_NAME` | O nome usado no item 4, sem sufixo e sem `.pages.dev` |
+   | `VITE_REPO_URL` | Link público do código-fonte (veja [Licença](#licença-e-créditos)) |
+   | `VITE_APK_URL` | Opcional. Link https de download do APK (veja a Parte 3) |
+
+6. **Publicar**:
+
+   ```bash
+   git remote set-url origin https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
+   git push origin main
+   ```
+
+   Acompanhe em **Actions** no GitHub. Se faltar alguma variável do Supabase, o workflow para
+   com uma mensagem dizendo qual.
+
+### Opção B: Docker (seu servidor ou seu computador)
+
+1. Instale o [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows e Mac)
+   ou o Docker Engine com o plugin Compose (Linux).
+2. Na raiz do projeto, crie o arquivo de variáveis:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Preencha o `.env`:
+
+   | Variável | Como preencher |
+   |---|---|
+   | `VITE_SUPABASE_URL` | Project URL do Supabase (Parte 1, passo 3) |
+   | `VITE_SUPABASE_ANON_KEY` | Chave `anon`/`publishable` do Supabase |
+   | `VITE_REPO_URL` | Link público do código-fonte. Pode ficar vazio em uso pessoal. |
+   | `VITE_APK_URL` | Link https de download do APK (Parte 3). Vazio esconde o botão. |
+   | `WEB_PORT` | Porta em que o site fica disponível. Padrão: `8080`. |
+
+4. Suba o site:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   Na primeira execução, o serviço `media` baixa cerca de 140 MB de imagens e GIFs dos
+   exercícios para `./media`. Depois abra `http://localhost:8080`.
+5. Para acesso pelo celular, coloque o site em um domínio com HTTPS, usando um proxy como o
+   [Caddy](https://caddyserver.com/) ou o Cloudflare Tunnel na frente da porta `WEB_PORT`.
+   A instalação como aplicativo (PWA) exige HTTPS. Adicione o endereço no passo 6 da Parte 1.
+
+As variáveis são embutidas no site durante o build. Depois de mudar o `.env`, rode
+`docker compose up -d --build` de novo. Não há dados no servidor para fazer backup: tudo fica
+no Supabase.
+
+---
+
+## Parte 3: APK Android (opcional)
+
+O APK funciona sem conta e sem internet: os dados ficam no celular. Quem usa o APK não aparece
+no painel administrativo. Para alunos de academia, o PWA é a forma recomendada, porque funciona
+em Android e iPhone, tem login e se atualiza sozinho.
+
+1. Instale o [Node.js](https://nodejs.org/) 22 ou mais recente e o
+   [Android Studio](https://developer.android.com/studio).
+2. Defina o ID do app, no formato de domínio invertido (por exemplo `br.com.seunome.rysgym`),
+   trocando o valor de exemplo `com.example.rysgym` em:
+
+   | Arquivo | Campo |
+   |---|---|
+   | `frontend/android/gradle.properties` | `APP_ID` |
+   | `frontend/capacitor.config.json` | `appId` |
+
+   Escolha o ID antes de distribuir. Mudar depois faz o Android tratar o app como outro
+   aplicativo.
+3. Gere o app:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run build:mobile
+   npx cap open android
+   ```
+
+   No Android Studio, use **Build → Generate Signed App Bundle or APK**. Guarde o arquivo da
+   chave de assinatura e a senha: sem eles não é possível publicar atualizações do mesmo app.
+4. **Disponibilizar o APK para download** (opcional): suba o `.apk` assinado em um lugar público
+   com https, por exemplo nos Releases do próprio repositório no GitHub. Copie o link direto do
+   arquivo e coloque em `VITE_APK_URL`. A página de apresentação passa a mostrar o botão
+   **Baixar APK**. A cada versão nova, suba o arquivo novo; se o link mudar, atualize a variável
+   e publique o site de novo. O APK precisa ser sempre assinado com a mesma chave, senão o
+   Android não deixa atualizar por cima.
+
+Detalhes sobre ícones, assinatura por linha de comando e iPhone estão em
+[docs/MOBILE.md](docs/MOBILE.md).
+
+---
+
+## Como os alunos instalam (PWA)
+
+- **Android (Chrome)**: abrir o endereço do site, tocar no menu e em **Instalar aplicativo** ou
+  **Adicionar à tela inicial**.
+- **iPhone (Safari)**: abrir o endereço do site, tocar em **Compartilhar** e em **Adicionar à
+  Tela de Início**.
+
+O iPhone pode apagar os dados locais de um PWA que fica muito tempo sem uso. Quem tem conta
+recupera tudo ao entrar de novo.
+
+## Desenvolvimento local
 
 ```bash
-git clone https://github.com/DuarteSantos8/openGym
-cd openGym
-cp .env.example .env
-docker compose pull   # grab prebuilt images (amd64 + arm64) — skip to build from source instead
-docker compose up -d
+cd frontend
+npm install
 ```
 
-Open **http://localhost:8080**, tap **Create profile**, and you're in. First launch downloads
-the exercise media (~140 MB) once. Prefer building the images yourself instead of pulling from
-`ghcr.io`? Drop the `pull` step and run `docker compose up -d --build` — you don't need Node or
-a build step locally either way.
-
-> Want it reachable from your phone over the internet with passkeys? You'll need an HTTPS
-> domain — a two-line change in `.env`. See **[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)**.
-
-## Mobile app (no server at all)
-
-The same codebase also builds a **standalone mobile app** (Capacitor): no account, no sync,
-no backend — everything stays on the phone, with native workout-day reminders and share-sheet
-backups. Self-hosting gets you multi-device sync and profiles for friends & family; the
-mobile app is the install-and-done flavor.
-
-- **Android:** [**download the APK**](https://opengym.duarte-santos.ch) and sideload it —
-  openGym is deliberately not on the Play Store. Or build it yourself: **[docs/MOBILE.md](docs/MOBILE.md)**.
-- **iPhone:** Apple doesn't allow installing apps outside the App Store, so there is no iOS
-  download. Self-host and add it to your home screen from Safari (it's a full PWA), or build
-  the native app onto your own device from Xcode — see **[docs/MOBILE.md](docs/MOBILE.md)**.
-
-## How it works
+Crie o arquivo `frontend/.env.local` (ele não vai para o Git):
 
 ```
-┌─────────────┐        ┌──────────────────────────────┐
-│  Your phone │──HTTPS─▶│  web  (nginx)                │
-│  / laptop   │        │   ├─ serves the built app    │
-└─────────────┘        │   └─ proxies /api ──────────┐│
-                       └──────────────────────────────┘│
-                                                        ▼
-                                        ┌──────────────────────────┐
-                                        │  api  (Node + WebAuthn)  │
-                                        │   └─ ./data (JSON files) │
-                                        └──────────────────────────┘
+VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+VITE_SUPABASE_ANON_KEY=sua-chave-anon
 ```
 
-- **frontend/** — React + Vite (React Router + Zustand), built to static files **inside Docker**
-- **api/** — Node with no framework, one dependency (`@simplewebauthn/server`), storing everything as plain JSON files under `./data`
-- **web/** — a multi-stage image that builds the frontend and serves it with nginx, proxying `/api` to the backend so it's all on **one origin** (passkeys require this)
+```bash
+npm run dev     # site em http://localhost:5173
+npm test        # testes
+```
 
-## Your data
+Sem essas duas variáveis o app abre só no modo convidado, sem login.
 
-Lives in `./data` on your host: `db.json` (profiles + public passkeys), `state-<user>.json`
-(each user's plan, workouts, body weight, settings), and `secret` (the session-cookie key).
-**Back up `./data` and you've backed up everything.** Passkey private keys never touch the
-server — they stay in your phone's secure hardware / your password manager.
+## Resumo das variáveis
 
-## Configuration
+| Variável | Onde preencher | Obrigatória | De onde vem |
+|---|---|---|---|
+| `VITE_SUPABASE_URL` | GitHub (Variables), `.env` ou `frontend/.env.local` | Sim, para ter login | Supabase → Project Settings → API |
+| `VITE_SUPABASE_ANON_KEY` | Os mesmos lugares | Sim, para ter login | Supabase → API Keys (chave `anon`/`publishable`) |
+| `VITE_REPO_URL` | Os mesmos lugares | Se você hospeda para outras pessoas | Link do seu repositório público |
+| `VITE_APK_URL` | Os mesmos lugares | Não | Link https direto do arquivo `.apk` (veja a Parte 3) |
+| `PAGES_PROJECT_NAME` | GitHub (Variables) | Só na Cloudflare | Nome do projeto Pages |
+| `CLOUDFLARE_API_TOKEN` | GitHub (Secrets) | Só na Cloudflare | Cloudflare → API Tokens |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub (Secrets) | Só na Cloudflare | Cloudflare → Workers & Pages |
+| `WEB_PORT` | `.env` | Só no Docker | Você escolhe |
+| `APP_ID` / `appId` | Arquivos do Android | Só no APK | Você escolhe |
 
-All via `.env` (see `.env.example`):
+As credenciais do Google (ID e chave secreta do cliente) e do serviço de e-mail ficam apenas
+no painel do Supabase. Elas não entram em nenhum arquivo do projeto.
 
-| Variable      | What it is                                           | Default                 |
-|---------------|------------------------------------------------------|-------------------------|
-| `RP_ID`       | Hostname passkeys are bound to                       | `localhost`             |
-| `ORIGIN`      | Full URL the app is served from                      | `http://localhost:8080` |
-| `WEB_PORT`    | Host port for the web UI                             | `8080`                  |
-| `RP_NAME`     | Name shown in the passkey prompt                     | `openGym`               |
-| `ADMIN_UIDS`  | User ids that get the admin dashboard (comma-separated) | *(none)*             |
-| `INVITE_ONLY` | Require an invite code to create a profile           | *(off)*                 |
+## Problemas comuns
 
-Push notification keys are generated on first run and saved to `./data/vapid.json` — nothing to set.
+| Sintoma | Causa provável |
+|---|---|
+| A tela de login só mostra o modo convidado | `VITE_SUPABASE_URL` ou `VITE_SUPABASE_ANON_KEY` não estavam definidas no build. |
+| O login com Google volta para o endereço errado ou dá erro | O endereço do site não está em **Redirect URLs** (Parte 1, passo 6), ou a Callback URL não foi colada no Google (passo 4). |
+| O Google diz que o app não foi verificado ou bloqueia o acesso | A tela de permissão OAuth ainda está em modo de teste. Publique o app. |
+| O e-mail chega com um link em vez de um código | O modelo **Magic Link** não contém `{{ .Token }}` (passo 5). |
+| O e-mail com o código não chega | O envio embutido atingiu o limite, ou o serviço de e-mail não está configurado (passo 5). |
+| Os treinos não sincronizam | O arquivo `supabase/schema.sql` não foi executado, ou a conta foi bloqueada no painel. |
+| O painel administrativo não aparece | Falta marcar a conta como administradora (passo 8) ou entrar de novo depois de marcar. |
 
-## Roadmap
+## Privacidade
 
-Rough, community-driven — ideas and PRs welcome:
+O app guarda o e-mail de quem cria conta (na autenticação do Supabase), o nome de exibição e
+os treinos. Administradores veem nome e treinos das demais pessoas. Informe isso aos usuários
+em uma política de privacidade. O app já oferece o que a LGPD pede de mais básico: exportar os
+dados (backup) e excluir a conta com todos os dados.
 
-- [x] Standalone mobile app — Android APK to sideload ([download](https://opengym.duarte-santos.ch)); on iOS as a self-hosted PWA (no store listings planned)
-- [x] Automatic progression programs (linear, Greyskull LP, double progression) with stalls and deloads
-- [x] Estimated 1RM per exercise
-- [ ] Percentage / training-max programming (5/3/1-style) on top of the progression engine
-- [ ] More starter plans (upper/lower, full-body, 5×5)
-- [x] Importers from FitNotes / Strong / Hevy (including the RPE they record), and body weight from Apple Health
-- [x] Effort per set — RIR or RPE, whichever scale you think in
-- [ ] Body measurements (waist, arms…) alongside weight
-- [ ] Per-exercise notes & plate calculator
-- [ ] Exercise instructions in German & Portuguese (UI is translated; upstream dataset doesn't ship these yet)
+## Licença e créditos
 
-## Tech
+O RysGym é um projeto derivado do openGym, Copyright (C) 2026 Duarte Santos, licenciado sob a
+GNU AGPL v3.0. Veja [LICENSE](LICENSE) e [NOTICE.md](NOTICE.md), que também trazem os créditos
+de terceiros.
 
-React 19 + Vite (React Router, Zustand) · Node (no framework) · nginx · Docker Compose ·
-WebAuthn · exercise data from [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset).
-No database server, no cloud dependencies — the frontend builds inside Docker, so self-hosting
-stays a one-command `docker compose up`.
-
-The training logic — progression rules, 1RM estimation, how a logged session is read back —
-lives in pure functions under `frontend/src/lib/` with tests next to them: `npm test` in
-`frontend/`. Vitest is a dev dependency; the app itself ships no runtime dependencies beyond
-React, the router and Zustand.
-
-## Community
-
-- **[Q&A](https://github.com/DuarteSantos8/openGym/discussions/categories/q-a)** — self-hosting
-  help, passkey/login trouble, "how do I…". Most login problems turn out to be an `RP_ID`/`ORIGIN`
-  mismatch.
-- **[Ideas](https://github.com/DuarteSantos8/openGym/discussions/categories/ideas)** — features
-  worth talking through before anyone writes code.
-- **[Show and tell](https://github.com/DuarteSantos8/openGym/discussions/categories/show-and-tell)**
-  — your setup, your plan templates, whatever you built on top.
-- **[Issues](https://github.com/DuarteSantos8/openGym/issues)** — bugs, and work that's already
-  been agreed on.
-
-## Contributing
-
-Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues: more starter
-plans, exercise-data languages, import from other trackers. **A ⭐ helps more people find it.**
-
-openGym is free and stays free: AGPL, no subscription, no paid tier, nothing held back for
-sponsors. If it replaced a paid tracker for you and you want to chip in, the Sponsor button at the
-top of the page is there — a star, a bug report or a PR is worth just as much.
-
-## License
-
-[GNU AGPL v3.0](LICENSE) — free and open source. You can self-host, use, modify and share it;
-if you run a modified version as a network service, you must offer that version's source under
-the same license. Nobody can turn openGym into a closed, proprietary product.
-
-Exercise images/GIFs are fetched from the upstream dataset and keep their own terms — see [NOTICE.md](NOTICE.md).
+Quem hospeda o serviço para outras pessoas deve disponibilizar o código-fonte, incluindo as
+modificações, sob a mesma licença. Defina `VITE_REPO_URL` com o link do seu repositório
+público para que ele apareça no app.

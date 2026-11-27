@@ -14,7 +14,9 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const localesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'locales')
-const files = readdirSync(localesDir).filter(f => f.endsWith('.js')).sort()
+// pt-exercises.js holds exercise names for pt only (spread into pt.js) — not UI keys.
+const files = readdirSync(localesDir).filter(f => f.endsWith('.js') && !f.endsWith('-exercises.js')).sort()
+const { default: exerciseNames } = await import(pathToFileURL(join(localesDir, 'pt-exercises.js')).href)
 
 if (!files.length) {
   console.error(`No locale files found in ${localesDir}`)
@@ -28,7 +30,7 @@ for (const file of files) {
     console.error(`${file}: no default-exported object`)
     process.exit(1)
   }
-  locales.set(file.replace(/\.js$/, ''), new Set(Object.keys(dict)))
+  locales.set(file.replace(/\.js$/, ''), new Set(Object.keys(dict).filter(k => !(k in exerciseNames))))
 }
 
 // How many locales carry each key — 1 means the key was added to a single file only,
