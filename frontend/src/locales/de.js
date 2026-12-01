@@ -46,12 +46,7 @@ export default {
   'June': 'Juni', 'July': 'Juli', 'August': 'August', 'September': 'September',
   'October': 'Oktober', 'November': 'November', 'December': 'Dezember',
   // --- body weight & goal ---
-  'Quick check-in': 'Kurzer Check-in',
   'Log body weight': 'Körpergewicht eintragen',
-  'Slide or tap to set your weight — tracked before every workout so your curve stays honest.': 'Schieben oder tippen, um dein Gewicht zu setzen — vor jedem Training erfasst, damit deine Kurve ehrlich bleibt.',
-  'Save & start workout': 'Speichern & Training starten',
-  'Start without weighing in': 'Ohne Wiegen starten',
-  'Choose a different workout': 'Anderes Training wählen',
   'Recent weigh-ins': 'Letzte Messungen',
   'Enter a valid weight': 'Gib ein gültiges Gewicht ein',
   'Weight saved': 'Gewicht gespeichert',
@@ -66,7 +61,7 @@ export default {
   'reached!': 'erreicht!',
   '{0} to gain': 'noch {0} zunehmen',
   '{0} to lose': 'noch {0} abnehmen',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'Noch keine Einträge — trag dein Gewicht ein, um die Kurve zu starten. Es wird auch vor jedem Training abgefragt.',
+  'No entries yet — log your weight to start the curve.': 'Noch keine Einträge — trag dein Gewicht ein, um die Kurve zu starten.',
   // --- exercise detail / picker / config ---
   'Best:': 'Bestwert:',
   'Add to my plan': 'Zu meinem Plan',
@@ -192,6 +187,7 @@ export default {
   'Weight 30d': 'Gewicht 30 T.',
   'Activity — last 12 months': 'Aktivität — letzte 12 Monate',
   'by time trained': 'nach Trainingszeit',
+  'Exercise': 'Übung',
   'Exercise progress': 'Übungs-Fortschritt',
   'Top speed per workout': 'Top-Tempo pro Training',
   'Best set weight per workout': 'Bestes Satzgewicht pro Training',
@@ -210,6 +206,7 @@ export default {
   // --- routine edit ---
   'Superset with exercise above': 'Supersatz mit der Übung darüber',
   'No exercises yet — add your first one.': 'Noch keine Übungen — füge deine erste hinzu.',
+  'No exercises yet.': 'Noch keine Übungen.',
   'Tap the link button on an exercise to superset it with the one above — you’ll do them back-to-back.': 'Tippe bei einer Übung auf die Verknüpfen-Taste, um sie mit der darüber zum Supersatz zu verbinden — du machst sie direkt nacheinander.',
   'Delete routine?': 'Routine löschen?',
   '“{0}” and its exercises will be removed.': '„{0}“ und ihre Übungen werden entfernt.',

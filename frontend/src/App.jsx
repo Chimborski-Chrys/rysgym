@@ -9,7 +9,6 @@ import { setNav } from './lib/nav.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { MOBILE } from './lib/mobile.js'
 import { DEMO } from './lib/demo.js'
-import { startFlow } from './sheets.jsx'
 import Icon from './components/Icon.jsx'
 import Logo from './components/Logo.jsx'
 import TabBar from './components/TabBar.jsx'
@@ -100,7 +99,7 @@ function Shell() {
           )}
         </ErrorBoundary>
       </div>
-      <TabBar onStart={startFlow} />
+      <TabBar />
       <RestTimer />
       <Modals />
       <Toast />
