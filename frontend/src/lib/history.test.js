@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep } from './history.js'
+import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep, setActiveRest } from './history.js'
 import { fmtNum } from './format.js'
 import { EXDB } from './exercises.js'
 
@@ -395,5 +395,29 @@ describe('workoutVolume', () => {
   it('leaves an unloaded bodyweight set at zero volume rather than inventing a number', () => {
     const w = { entries: [{ id: BW, target: { bodyweight: true }, sets: [{ w: 0, r: 20, done: true }] }] }
     expect(workoutVolume(w)).toBe(0)
+  })
+})
+
+describe('setActiveRest', () => {
+  const entry = (...done) => ({ sets: done.map(d => ({ done: d })) })
+
+  it('applies to unfinished exercises only: 60 first, then 90 after two are done', () => {
+    // no `rest` anywhere: a session saved before the field existed
+    const A = { entries: [entry(false), entry(false, false), entry(true, false), entry(false)] }
+    setActiveRest(A, 60)
+    expect(A.entries.map(e => e.rest)).toEqual([60, 60, 60, 60])
+    A.entries[0].sets[0].done = true
+    A.entries[1].sets.forEach(s => { s.done = true })
+    setActiveRest(A, 90)
+    expect(A.entries.map(e => e.rest)).toEqual([60, 60, 90, 90])
+    expect(A.rest).toBe(90)
+  })
+
+  it('ignores invalid values and caps absurd ones', () => {
+    const A = { entries: [entry(false)] }
+    for (const v of [0, 14, null, undefined, NaN]) setActiveRest(A, v)
+    expect(A).toEqual({ entries: [entry(false)] })
+    setActiveRest(A, Infinity)
+    expect(A.rest).toBe(3600)
   })
 })
