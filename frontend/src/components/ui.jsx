@@ -116,8 +116,8 @@ export function Segmented({ options, value, onChange, className = '' }) {
 
 /* ============================ stepper ============================ */
 
-export function Stepper({ value, step = 1, onChange, decimal = true, className = '', label, unit }) {
-  const set = v => onChange(Math.max(0, Math.round((v || 0) * 100) / 100))
+export function Stepper({ value, step = 1, min = 0, onChange, decimal = true, className = '', label, unit }) {
+  const set = v => onChange(Math.max(min, Math.round((v || 0) * 100) / 100))
   const inner = (
     <div className={'stp ' + className}>
       <button onClick={() => set((+value || 0) - step)} aria-label={t('Decrease')}><Icon name="minus" /></button>

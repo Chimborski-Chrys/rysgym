@@ -220,6 +220,15 @@ export function setsDoneActive(A) {
   if (A) A.entries.forEach(e => e.sets.forEach(s => { if (s.done) n++ }))
   return n
 }
+export const REST_MIN = 15
+const REST_MAX = 3600
+export const isEntryDone = e => e.sets.every(s => s.done)
+// Rest chosen during a session applies to what is still left; finished exercises keep theirs.
+export function setActiveRest(A, sec) {
+  if (!(sec >= REST_MIN)) return
+  A.rest = Math.min(sec, REST_MAX)
+  A.entries.forEach(e => { if (!isEntryDone(e)) e.rest = A.rest })
+}
 export const lastBW = S => (S.bodyweight.length ? S.bodyweight[S.bodyweight.length - 1] : null)
 
 // Group consecutive items sharing a superset id (sg) into "units" of indices.
