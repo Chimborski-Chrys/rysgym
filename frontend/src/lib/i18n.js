@@ -5,7 +5,7 @@
 // language, from the upstream dataset) — also lazy-loaded on language switch.
 import { useSyncExternalStore } from 'react'
 
-// UI languages. de/pt have no instruction pack upstream — instructions fall back to English.
+// UI languages. de has no instruction pack — instructions fall back to English. pt is translated in-repo (pt-BR).
 export const LANGS = {
   en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français', it: 'Italiano',
   pt: 'Português (Brasil)', pl: 'Polski', tr: 'Türkçe', ru: 'Русский', zh: '中文',
@@ -28,6 +28,9 @@ const subs = new Set()
 const notify = () => { version++; subs.forEach(f => f()) }
 
 export const getLang = () => lang
+// Re-render after display data outside the dictionary changes. Before the first setLang finishes
+// there is nothing to do (it notifies itself), and bumping version early would make it return early.
+export const refreshUI = () => { if (version) notify() }
 export const dateLocale = () => DATE_LOCALES[lang] || 'en-GB'
 
 // Translate a source string; {0},{1}… are replaced with args (also on the English fallback).

@@ -90,7 +90,7 @@ descrito, procure pelo nome da seção.
 1. No painel do projeto, abra **SQL Editor → New query**.
 2. Copie todo o conteúdo do arquivo [`supabase/schema.sql`](supabase/schema.sql), cole e clique
    em **Run**.
-3. Abra **Table Editor** e confira que as tabelas `profiles` e `user_state` existem e aparecem
+3. Abra **Table Editor** e confira que as tabelas `profiles`, `user_state` e `exercise_names` existem e aparecem
    com o RLS ativado (*RLS enabled*).
 4. Abra **Advisors → Security Advisor** e confira que não há alerta sobre essas tabelas.
 
@@ -101,7 +101,7 @@ O que as regras garantem:
 - Ninguém consegue se tornar administrador nem se desbloquear pelo app.
 - Conta bloqueada só consegue apagar os próprios treinos. O login bloqueado continua existindo, então não dá para se cadastrar de novo com o mesmo e-mail.
 - Administradores veem nome, rotinas e treinos dos demais, sem e-mail e sem peso corporal.
-- Quem não está logado não acessa nada.
+- Quem não está logado só lê os nomes de exercícios editados no painel (tabela `exercise_names`); o resto é negado. Só administradores alteram esses nomes.
 
 O arquivo pode ser executado de novo quando for atualizado; ele não apaga dados.
 

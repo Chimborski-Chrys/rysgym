@@ -1,17 +1,40 @@
 import { EXDB } from './exercises-data.js'
-import { t } from './i18n.js'
+import { t, getLang, refreshUI } from './i18n.js'
 
 export { EXDB }
 export const EXIDX = {}
 EXDB.forEach(e => { EXIDX[e.id] = e })
 export const BODYPARTS = [...new Set(EXDB.map(e => e.bp))].sort()
 
-// Localized display name for an exercise (translated name in active language, fallback to ex.n).
+// Admin-edited Portuguese names (table exercise_names), cached for offline boot.
+// The cache is global, not per account, so signing out keeps it.
+const NAMES_KEY = 'gym_exnames_v1'
+const CATALOGUE = new Set(EXDB.map(e => e.id))
+// Cache and server rows are untrusted: only catalogue ids with a non-blank string pass.
+const toNames = pairs => new Map(pairs.filter(([id, n]) => CATALOGUE.has(id) && typeof n === 'string' && n.trim()))
+function readNames() {
+  try { return toNames(Object.entries(JSON.parse(localStorage.getItem(NAMES_KEY)) || {})) } catch { return new Map() }
+}
+let ptNames = readNames()
+function storeNames(pairs) {
+  const next = toNames(pairs)
+  // Most boots bring nothing new: skip the write and the whole-app re-render.
+  if (next.size === ptNames.size && [...next].every(([id, n]) => ptNames.get(id) === n)) return
+  ptNames = next
+  try { localStorage.setItem(NAMES_KEY, JSON.stringify(Object.fromEntries(ptNames))) } catch { /* no storage: memory only */ }
+  refreshUI()
+}
+export const nameOverride = id => ptNames.get(id)
+export const setNameOverrides = rows => storeNames(rows.map(r => [r.ex_id, r.name]))
+// A null name removes the override.
+export const setNameOverride = (id, name) => storeNames([...new Map(ptNames).set(id, name)])
+
+// Display name: admin override (pt only), else the translation in the active language, else ex.n.
 export const exName = ex => {
   if (!ex) return ''
   const item = typeof ex === 'string' ? EXIDX[ex] : ex
   if (!item) return typeof ex === 'string' ? ex : ''
-  return t(item.n || '') || item.n || ''
+  return (getLang() === 'pt' && nameOverride(item.id)) || t(item.n || '') || item.n || ''
 }
 
 
