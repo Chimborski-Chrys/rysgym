@@ -6,6 +6,7 @@
 --   * O e-mail fica só em auth.users (área de autenticação do Supabase). Nenhuma tabela
 --     daqui guarda e-mail: os dados são ligados apenas ao id aleatório da conta.
 --   * RLS ligado em todas as tabelas: cada pessoa só lê e grava o próprio registro.
+--     Exceção: exercise_names (nomes de exercícios), que todos leem e só administrador grava.
 --   * Administradores não leem as tabelas diretamente; usam funções que devolvem só o
 --     necessário para o painel (sem peso corporal, sem e-mail).
 --   * Ninguém consegue se promover a administrador nem se desbloquear: o cliente só tem
@@ -142,6 +143,42 @@ drop policy if exists user_state_delete_own on public.user_state;
 create policy user_state_delete_own on public.user_state
   for delete to authenticated
   using (user_id = (select auth.uid()));
+
+-- ---------------------------------------------------------------- nomes de exercícios (editados no painel)
+
+-- Dado público e global: todos leem (inclusive sem login); só administrador grava.
+create table if not exists public.exercise_names (
+  ex_id      text primary key check (char_length(ex_id) between 1 and 20),
+  name       text not null check (char_length(btrim(name)) between 1 and 120 and char_length(name) <= 120),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.exercise_names enable row level security;
+
+revoke all on public.exercise_names from anon, authenticated;
+grant select on public.exercise_names to anon, authenticated;
+grant insert, update, delete on public.exercise_names to authenticated;
+
+drop policy if exists exercise_names_select on public.exercise_names;
+create policy exercise_names_select on public.exercise_names
+  for select to anon, authenticated
+  using (true);
+
+drop policy if exists exercise_names_insert_admin on public.exercise_names;
+create policy exercise_names_insert_admin on public.exercise_names
+  for insert to authenticated
+  with check ((select public.is_admin()));
+
+drop policy if exists exercise_names_update_admin on public.exercise_names;
+create policy exercise_names_update_admin on public.exercise_names
+  for update to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+drop policy if exists exercise_names_delete_admin on public.exercise_names;
+create policy exercise_names_delete_admin on public.exercise_names
+  for delete to authenticated
+  using ((select public.is_admin()));
 
 -- ---------------------------------------------------------------- funções do app (RPC)
 

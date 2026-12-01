@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { localTZ } from '../lib/format.js'
-import { registerCustom } from '../lib/exercises.js'
+import { registerCustom, setNameOverrides } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { MOBILE, nativeLoad, nativeSave, syncReminder } from '../lib/mobile.js'
 import * as sb from '../lib/supabase.js'
@@ -248,6 +248,8 @@ export const useStore = create((set, get) => {
         return
       }
       if (!sb.SUPABASE_ON) { get().setUser(null); set({ ready: true }); return }
+      // Not awaited, so the splash never waits; on failure (offline, table missing) the cache stays.
+      sb.fetchExerciseNames().then(setNameOverrides).catch(() => {})
       sb.onAuthChange((event, session) => {
         // No Supabase calls inside this callback (the SDK would deadlock) — defer.
         if (event === 'SIGNED_IN' && session) setTimeout(() => loadSession(session), 0)

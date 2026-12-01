@@ -31,6 +31,23 @@ export const fetchState = id =>
 export const saveState = (id, state) =>
   supabase.from('user_state').upsert({ user_id: id, state }).then(ok)
 
+// Admin-edited exercise names: public read, admin-only write (enforced by RLS).
+// Paged because PostgREST returns at most 1000 rows per request and the catalogue is larger.
+export async function fetchExerciseNames() {
+  const rows = []
+  for (let from = 0; ; from += 1000) {
+    const page = await supabase.from('exercise_names').select('ex_id, name').order('ex_id').range(from, from + 999).then(ok)
+    rows.push(...page)
+    if (page.length < 1000) return rows
+  }
+}
+export const saveExerciseName = (ex_id, name) =>
+  supabase.from('exercise_names').upsert({ ex_id, name, updated_at: new Date().toISOString() }).then(ok)
+// RLS turns a forbidden delete into "zero rows", so ask for the deleted row back.
+export const deleteExerciseName = ex_id =>
+  supabase.from('exercise_names').delete().eq('ex_id', ex_id).select('ex_id').then(ok)
+    .then(rows => { if (!rows.length) throw new Error('not deleted') })
+
 export const deleteMyAccount = () => supabase.rpc('delete_my_account').then(ok)
 export const adminListUsers = () => supabase.rpc('admin_list_users').then(ok)
 export const adminGetUser = target => supabase.rpc('admin_get_user', { target }).then(ok)
